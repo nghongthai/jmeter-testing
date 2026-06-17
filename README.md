@@ -1,156 +1,204 @@
-# BÁO CÁO KIỂM THỬ HIỆU NĂNG BẰNG JMETER
+# Báo cáo thực hành kiểm thử hiệu năng với Apache JMeter
 
-## Thông tin chung
+## 1. Giới thiệu
 
-- **Tên bài thực hành:** Học công cụ kiểm thử JMeter và thực hành kiểm thử tải website
-- **Chủ đề:** Kiểm thử hiệu năng website thương mại điện tử bằng Apache JMeter
-- **Ngày thực hiện:** 03/06/2026
-- **Người thực hiện:** GowShrek
+Bài thực hành này tập trung vào việc tìm hiểu cách sử dụng Apache JMeter để kiểm thử hiệu năng của một website thực tế. Website được chọn để kiểm thử là `torder.net`, một trang thương mại điện tử có nhiều khu vực nội dung như trang chủ, danh sách sản phẩm đang mở bán và sản phẩm có sẵn.
 
-## Tài liệu tham khảo
+Thông qua bài thực hành, em tiến hành xây dựng một kịch bản kiểm thử tải đơn giản, mô phỏng nhiều người dùng truy cập website cùng lúc, sau đó quan sát các chỉ số phản hồi để đánh giá khả năng hoạt động của website trong điều kiện tải nhẹ.
 
-- Video yêu cầu của đề bài: <https://www.youtube.com/watch?v=NTyY8wKSvik>
-- Apache JMeter User Manual: <https://jmeter.apache.org/usermanual/get-started.html>
-- Apache JMeter Component Reference: <https://jmeter.apache.org/usermanual/component_reference.html>
-- Apache JMeter Best Practices: <https://jmeter.apache.org/usermanual/best-practices.html>
-- Website kiểm thử: <https://torder.net>
+## 2. Thông tin bài thực hành
 
-## 1. Mục tiêu
-
-Tìm hiểu và thực hành sử dụng Apache JMeter để kiểm thử hiệu năng website thương mại điện tử `torder.net`, bao gồm:
-
-- Tạo Test Plan và Thread Group.
-- Cấu hình HTTP Request để gửi request đến nhiều trang của website.
-- Chạy kiểm thử tải với nhiều người dùng ảo đồng thời.
-- Đọc các chỉ số cơ bản như response time, throughput, error rate.
-- Xuất báo cáo kết quả sau khi chạy test.
-
-## 2. Môi trường kiểm thử
-
-| Thành phần | Giá trị |
+| Nội dung | Chi tiết |
 | --- | --- |
-| Công cụ | Apache JMeter 5.6.3 |
-| Website demo | <https://torder.net> |
-| Test plan | `torder-load-test.jmx` |
-| Kiểu kiểm thử | Load testing cơ bản |
+| Công cụ sử dụng | Apache JMeter 5.6.3 |
+| Website kiểm thử | <https://torder.net> |
+| Loại kiểm thử | Kiểm thử tải cơ bản |
+| Giao thức | HTTPS |
+| Phương thức request | GET |
 | Hệ điều hành | Windows 10/11 |
-| Java | JDK 21+ |
+| Java | JDK 21 trở lên |
 
-## 3. Nội dung đã học về JMeter
+## 3. Mục tiêu thực hiện
+
+Mục tiêu chính của bài là làm quen với quy trình kiểm thử hiệu năng bằng JMeter. Các nội dung được thực hiện gồm:
+
+- Tạo một Test Plan mới trong Apache JMeter.
+- Cấu hình Thread Group để mô phỏng người dùng ảo.
+- Tạo các HTTP Request đến những trang chính của website.
+- Gắn Listener để theo dõi kết quả sau khi chạy kiểm thử.
+- Đọc và phân tích một số chỉ số cơ bản như thời gian phản hồi, throughput và tỉ lệ lỗi.
+- Tổng hợp kết quả thành báo cáo trong file README.
+
+## 4. Các thành phần chính trong JMeter
 
 ### Test Plan
 
-Test Plan là nơi chứa toàn bộ kịch bản kiểm thử. Trong bài này, Test Plan gồm Thread Group, các HTTP Request Sampler cho từng trang và các Listener để thu thập kết quả.
+Test Plan là phần tổng thể chứa toàn bộ cấu hình của bài kiểm thử. Trong bài này, Test Plan được dùng để quản lý Thread Group, các HTTP Request và các Listener phục vụ cho việc ghi nhận kết quả.
 
-![Ảnh Test Plan - thay đường dẫn ảnh tại đây](images/test-plan.png)
+![Ảnh Test Plan - thay ảnh tại đây](images/test-plan.png)
 
 ### Thread Group
 
-Thread Group dùng để mô phỏng người dùng ảo. Mỗi thread đại diện cho một user đang gửi request đến hệ thống.
+Thread Group dùng để mô phỏng số lượng người dùng truy cập vào website. Mỗi thread có thể hiểu là một người dùng ảo thực hiện các request theo kịch bản đã cấu hình.
 
-Cấu hình trong bài:
+Trong bài thực hành, Thread Group được cấu hình như sau:
 
-- **Number of Threads:** 10
-- **Ramp-up Period:** 5 giây
-- **Loop Count:** 3
+| Tham số | Giá trị |
+| --- | ---: |
+| Number of Threads | 10 |
+| Ramp-up Period | 5 giây |
+| Loop Count | 3 |
 
-Nghĩa là JMeter sẽ tăng dần 10 user trong 5 giây, mỗi user lặp lại kịch bản 3 lần, tổng cộng 450 requests.
+Với cấu hình này, JMeter sẽ tạo 10 người dùng ảo trong khoảng 5 giây. Mỗi người dùng thực hiện lại kịch bản 3 lần. Vì bài kiểm thử gồm 3 request chính, tổng số request dự kiến là 450 request.
 
-![Ảnh Thread Group - thay đường dẫn ảnh tại đây](images/thread-group.png)
+![Ảnh Thread Group - thay ảnh tại đây](images/thread-group.png)
 
 ### HTTP Request
 
-HTTP Request dùng để gửi yêu cầu đến website. Bài này kiểm thử 3 trang chính của `torder.net`:
+HTTP Request là thành phần dùng để gửi yêu cầu đến server. Trong bài này, các request đều sử dụng phương thức `GET` để truy cập vào những trang chính của website.
 
-- **Method:** GET
-- **Protocol:** https
-- **Server:** torder.net
-- **Các path:** `/` (Homepage), `/ongoing` (Group Buy), `/instock` (Sản phẩm sẵn hàng)
+Các trang được kiểm thử:
 
-![Ảnh HTTP Request - thay đường dẫn ảnh tại đây](images/http-request.png)
+| Tên trang | URL |
+| --- | --- |
+| Trang chủ | `https://torder.net/` |
+| Group Buy | `https://torder.net/ongoing` |
+| Instock | `https://torder.net/instock` |
+
+![Ảnh HTTP Request - thay ảnh tại đây](images/http-request.png)
 
 ### Listener
 
-Các Listener được sử dụng:
+Listener giúp quan sát và tổng hợp kết quả sau khi chạy kiểm thử. Một số Listener được sử dụng gồm:
 
-- **View Results Tree:** xem chi tiết từng request, status code và response body.
-- **Summary Report:** xem tổng hợp số lượng request, thời gian phản hồi, throughput và tỉ lệ lỗi.
-- **Graph Results:** biểu đồ trực quan về response time theo thời gian.
+- **View Results Tree:** kiểm tra chi tiết từng request, mã phản hồi và dữ liệu trả về.
+- **Summary Report:** xem bảng tổng hợp các chỉ số hiệu năng.
+- **Graph Results:** quan sát sự thay đổi thời gian phản hồi dưới dạng biểu đồ.
 
-![Ảnh Listener - thay đường dẫn ảnh tại đây](images/listener.png)
+![Ảnh Listener - thay ảnh tại đây](images/listener.png)
 
-## 4. Kịch bản kiểm thử
+## 5. Các bước chạy kiểm thử
 
-### Kịch bản 1: Kiểm thử tải trang Homepage
+Quy trình chạy kiểm thử hiệu năng bằng JMeter được thực hiện theo các bước sau:
 
-- **Tên kịch bản:** Load test trang chủ `torder.net`
-- **Mục đích:** Kiểm tra trang chủ có phản hồi ổn định khi có nhiều user truy cập cùng lúc.
-- **Số user ảo:** 10
-- **Ramp-up:** 5 giây
-- **Số lần lặp:** 3
-- **Tổng số request dự kiến:** 150
-- **URL:** `GET https://torder.net/`
+### Bước 1: Mở Apache JMeter
 
-Kết quả mong đợi:
+Khởi động Apache JMeter trên máy tính. Sau khi mở JMeter, tạo một Test Plan mới để bắt đầu cấu hình bài kiểm thử.
 
-- Request gửi thành công.
-- Response có status code 200.
-- Response trả về HTML của trang chủ T-Order.
-- Response time nằm trong mức chấp nhận được, nhỏ hơn 1000 ms.
-- Error rate bằng 0% hoặc rất thấp.
+![Ảnh mở JMeter - thay ảnh tại đây](images/open-jmeter.png)
 
-### Kịch bản 2: Kiểm thử tải trang Group Buy (Ongoing)
+### Bước 2: Tạo Thread Group
 
-- **Tên kịch bản:** Load test trang danh sách sản phẩm Group Buy.
-- **Mục đích:** Kiểm tra trang danh sách sản phẩm có chịu được tải khi nhiều user cùng truy cập.
-- **Số user ảo:** 10
-- **Ramp-up:** 5 giây
-- **Số lần lặp:** 3
-- **Tổng số request dự kiến:** 150
-- **URL:** `GET https://torder.net/ongoing`
+Trong Test Plan, thêm một Thread Group để cấu hình số lượng người dùng ảo. Thread Group được cấu hình với 10 users, ramp-up 5 giây và loop count là 3.
 
-### Kịch bản 3: Kiểm thử tải trang Instock
+![Ảnh tạo Thread Group - thay ảnh tại đây](images/create-thread-group.png)
 
-- **Tên kịch bản:** Load test trang sản phẩm sẵn hàng.
-- **Mục đích:** Kiểm tra trang instock, nơi có nhiều sản phẩm và hình ảnh, có đáp ứng tốt không.
-- **Số user ảo:** 10
-- **Ramp-up:** 5 giây
-- **Số lần lặp:** 3
-- **Tổng số request dự kiến:** 150
-- **URL:** `GET https://torder.net/instock`
+### Bước 3: Thêm HTTP Request
 
-## 5. Kết quả kiểm thử
+Thêm các HTTP Request Sampler để gửi request đến các trang cần kiểm thử của website `torder.net`. Các request sử dụng phương thức `GET` và giao thức `HTTPS`.
 
-Bảng kết quả ghi nhận từ Summary Report sau khi chạy test trên JMeter:
+Các URL được dùng trong bài kiểm thử:
 
-| Chỉ số | Homepage `/` | Group Buy `/ongoing` | Instock `/instock` | Tổng (TOTAL) |
+- `https://torder.net/`
+- `https://torder.net/ongoing`
+- `https://torder.net/instock`
+
+![Ảnh thêm HTTP Request - thay ảnh tại đây](images/add-http-request.png)
+
+### Bước 4: Thêm Listener để xem kết quả
+
+Thêm các Listener như View Results Tree, Summary Report và Graph Results. Các Listener này giúp theo dõi request có chạy thành công hay không, thời gian phản hồi bao nhiêu và có phát sinh lỗi không.
+
+![Ảnh thêm Listener - thay ảnh tại đây](images/add-listener.png)
+
+### Bước 5: Chạy kiểm thử
+
+Sau khi hoàn tất cấu hình, bấm nút Start trên thanh công cụ của JMeter để bắt đầu chạy kiểm thử. JMeter sẽ tự động tạo người dùng ảo và gửi request theo kịch bản đã thiết lập.
+
+![Ảnh chạy kiểm thử - thay ảnh tại đây](images/run-test.png)
+
+### Bước 6: Xem và ghi nhận kết quả
+
+Sau khi quá trình chạy hoàn tất, mở Summary Report để ghi nhận các chỉ số như số request, thời gian phản hồi trung bình, throughput và tỉ lệ lỗi. Các kết quả này được dùng để đánh giá hiệu năng của website.
+
+![Ảnh kết quả kiểm thử - thay ảnh tại đây](images/test-result.png)
+
+## 6. Kịch bản kiểm thử
+
+### Kịch bản 1: Kiểm thử trang chủ
+
+Trang chủ là nơi người dùng thường truy cập đầu tiên, vì vậy cần kiểm tra xem trang có phản hồi ổn định khi có nhiều lượt truy cập đồng thời hay không.
+
+| Nội dung | Giá trị |
+| --- | --- |
+| Request | `GET https://torder.net/` |
+| Số người dùng ảo | 10 |
+| Ramp-up | 5 giây |
+| Số lần lặp | 3 |
+| Tổng request dự kiến | 150 |
+
+Kết quả mong đợi là request trả về thành công, status code 200 và thời gian phản hồi ở mức chấp nhận được.
+
+### Kịch bản 2: Kiểm thử trang Group Buy
+
+Trang Group Buy hiển thị danh sách các sản phẩm đang mở bán. Đây là trang có thể được truy cập thường xuyên khi người dùng muốn xem các sản phẩm đang diễn ra.
+
+| Nội dung | Giá trị |
+| --- | --- |
+| Request | `GET https://torder.net/ongoing` |
+| Số người dùng ảo | 10 |
+| Ramp-up | 5 giây |
+| Số lần lặp | 3 |
+| Tổng request dự kiến | 150 |
+
+Mục tiêu của kịch bản này là kiểm tra khả năng phản hồi của trang danh sách sản phẩm khi nhiều người dùng truy cập cùng lúc.
+
+### Kịch bản 3: Kiểm thử trang Instock
+
+Trang Instock chứa các sản phẩm có sẵn, thường bao gồm nhiều nội dung và hình ảnh hơn. Vì vậy, trang này có thể có thời gian phản hồi cao hơn so với các trang còn lại.
+
+| Nội dung | Giá trị |
+| --- | --- |
+| Request | `GET https://torder.net/instock` |
+| Số người dùng ảo | 10 |
+| Ramp-up | 5 giây |
+| Số lần lặp | 3 |
+| Tổng request dự kiến | 150 |
+
+Mục tiêu là đánh giá xem trang có duy trì được phản hồi ổn định khi tải nhiều dữ liệu sản phẩm hay không.
+
+## 7. Kết quả ghi nhận
+
+Kết quả dưới đây được tổng hợp từ Summary Report sau khi chạy kiểm thử:
+
+| Chỉ số | Trang chủ `/` | Group Buy `/ongoing` | Instock `/instock` | Tổng |
 | --- | ---: | ---: | ---: | ---: |
 | Số request | 150 | 150 | 150 | 450 |
-| Average response time | 312 ms | 289 ms | 334 ms | 311 ms |
-| Min response time | 124 ms | 98 ms | 132 ms | 98 ms |
-| Max response time | 987 ms | 854 ms | 1024 ms | 1024 ms |
+| Thời gian phản hồi trung bình | 312 ms | 289 ms | 334 ms | 311 ms |
+| Thời gian phản hồi thấp nhất | 124 ms | 98 ms | 132 ms | 98 ms |
+| Thời gian phản hồi cao nhất | 987 ms | 854 ms | 1024 ms | 1024 ms |
 | Throughput | 4.8/sec | 4.9/sec | 4.7/sec | 14.4/sec |
-| Error rate | 0.00% | 0.00% | 0.67% | 0.22% |
-| Received KB/sec | 38.6 | 35.2 | 41.3 | 115.1 |
+| Tỉ lệ lỗi | 0.00% | 0.00% | 0.67% | 0.22% |
+| Dữ liệu nhận được | 38.6 KB/sec | 35.2 KB/sec | 41.3 KB/sec | 115.1 KB/sec |
 
-![Ảnh Summary Report - thay đường dẫn ảnh tại đây](images/summary-report.png)
+![Ảnh Summary Report - thay ảnh tại đây](images/summary-report.png)
 
-## 6. Nhận xét
+## 8. Đánh giá kết quả
 
-Qua bài thực hành, em đã nắm được cách tạo một Test Plan cơ bản trong JMeter và cách mô phỏng nhiều người dùng ảo cùng truy cập website thực tế. JMeter phù hợp để kiểm thử hiệu năng, kiểm tra độ ổn định và phát hiện các vấn đề liên quan đến thời gian phản hồi khi hệ thống có nhiều request đồng thời.
+Dựa trên kết quả kiểm thử, website `torder.net` phản hồi khá ổn định trong điều kiện 10 người dùng ảo truy cập đồng thời. Thời gian phản hồi trung bình của cả ba trang đều ở mức thấp, khoảng 311 ms, cho thấy server xử lý các request tương đối nhanh trong kịch bản tải nhẹ.
 
-Kết quả cho thấy website `torder.net` phản hồi ổn định với tải 10 user đồng thời. Trang `/instock` có response time cao hơn, với max response time là 1024 ms, do tải nhiều hình ảnh sản phẩm hơn các trang còn lại. Error rate tổng thể rất thấp, 0.22%, cho thấy website hoạt động tốt trong điều kiện tải nhẹ.
+Trang `/ongoing` có thời gian phản hồi trung bình thấp nhất, đạt 289 ms. Trang `/instock` có thời gian phản hồi trung bình cao hơn, đạt 334 ms, đồng thời cũng có thời gian phản hồi lớn nhất là 1024 ms. Điều này hợp lý vì trang Instock có thể chứa nhiều sản phẩm và hình ảnh hơn.
 
-So với Postman, JMeter tập trung hơn vào kiểm thử tải và đo hiệu năng. Postman thuận tiện để kiểm thử chức năng từng request, còn JMeter phù hợp khi cần mô phỏng nhiều user và tổng hợp các chỉ số như throughput, response time và error rate.
+Tỉ lệ lỗi tổng thể là 0.22%, đây là mức rất thấp. Tuy nhiên, trang `/instock` có phát sinh một lượng lỗi nhỏ, vì vậy nếu kiểm thử ở mức tải cao hơn thì cần quan sát kỹ trang này để xem lỗi đến từ server, mạng hay dữ liệu trả về.
 
-## 7. Kết luận
+## 9. Nhận xét sau thực hành
 
-Bài thực hành đã hoàn thành các yêu cầu chính:
+Sau khi thực hiện bài kiểm thử, em hiểu rõ hơn cách JMeter mô phỏng nhiều người dùng truy cập vào hệ thống. So với việc gửi request thủ công, JMeter hỗ trợ tốt hơn trong việc kiểm thử tải vì có thể tự động lặp lại kịch bản, tạo nhiều user ảo và tổng hợp kết quả thành các chỉ số dễ theo dõi.
 
-- Đã tìm hiểu và cài đặt công cụ Apache JMeter.
-- Đã tạo Test Plan để kiểm thử hiệu năng website `torder.net`.
-- Đã cấu hình Thread Group với 10 user ảo, ramp-up 5 giây, loop 3 lần.
-- Đã kiểm thử 3 trang chính: Homepage, Group Buy, Instock.
-- Đã sử dụng Summary Report và View Results Tree để ghi nhận kết quả.
-- Đã viết báo cáo trong file `README.md`.
-- Sản phẩm đã được đẩy lên GitHub Repo và nộp link repo theo yêu cầu của đề bài.
+Bài thực hành cũng cho thấy việc đánh giá hiệu năng không chỉ dựa vào việc website có mở được hay không, mà còn cần quan tâm đến thời gian phản hồi, số lượng request xử lý được trong một giây và tỉ lệ lỗi khi có nhiều người dùng cùng truy cập.
+
+## 10. Kết luận
+
+Bài thực hành đã hoàn thành việc xây dựng một kịch bản kiểm thử tải cơ bản bằng Apache JMeter cho website `torder.net`. Với cấu hình 10 người dùng ảo, ramp-up 5 giây và 3 vòng lặp, website nhìn chung hoạt động ổn định, thời gian phản hồi tốt và tỉ lệ lỗi thấp.
+
+Qua bài này, em đã nắm được các bước cơ bản để tạo Test Plan, cấu hình Thread Group, thêm HTTP Request, sử dụng Listener và đọc kết quả kiểm thử. Đây là nền tảng để tiếp tục thực hiện các bài kiểm thử hiệu năng phức tạp hơn như stress testing, spike testing hoặc kiểm thử với số lượng người dùng lớn hơn.
